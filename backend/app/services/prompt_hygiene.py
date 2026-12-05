@@ -110,8 +110,14 @@ class PromptHygieneEngine:
 
         When reasoning tags appear in prompt history, downstream autoregressive
         models heavily imitate them, leading to broken UI markdown parsing
-        and recursive thought hallucinations. Uses filter_tags to determine
-        which tag names to detect.
+        and recursive thought hallucinations.
+
+        The filter_tags parameter controls which reasoning tag names are detected:
+        - None (default): Uses ['think', 'thought'] - checks for both tag types
+        - [] (empty list): No tag extraction - returns 0.0 risk (no tags to count)
+        - Custom list: Only the specified tag names are checked (e.g., ['think'])
+
+        Uses filter_tags to determine which tag names to detect.
         """
         if filter_tags is None:
             filter_tags = DEFAULT_FILTER_TAGS
