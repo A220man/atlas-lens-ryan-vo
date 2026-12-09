@@ -62,6 +62,7 @@ def _build_observations(
     imitation_suppression_pct: float,
     healing_pct: float,
     mean_latency_ms: float,
+    filter_tags: list = None,
 ) -> List[str]:
     """Assemble evaluation observations exclusively from measured metrics.
 
@@ -69,9 +70,17 @@ def _build_observations(
     assumed constant, so the report cannot assert a benchmark number that was
     not observed. For example, the DAG healing observation reports the real
     healing_pct rather than a hardcoded 100%.
+
+    The filter_tags used in the evaluation are recorded for reproducibility.
     """
+    # Build observation that includes filter_tags for reproducibility
+    tag_info = (
+        f" using filter tags {filter_tags}"
+        if filter_tags is not None
+        else ""
+    )
     return [
-        f"Evaluated {sample_count} conversation sequences across reasoning tag benchmark.",
+        f"Evaluated {sample_count} conversation sequences across reasoning tag benchmark{tag_info}.",
         f"Reasoning reinjection suppression achieved {mean_token_savings}% average token reduction.",
         f"Imitation tag elimination achieved {imitation_suppression_pct}% suppression rate.",
         f"DAG structural healing resolved {healing_pct}% of orphan linkages and circular dependencies.",
@@ -139,6 +148,7 @@ class EvaluationEngine:
             imitation_suppression_pct=imitation_suppression_pct,
             healing_pct=healing_pct,
             mean_latency_ms=mean_latency_ms,
+            filter_tags=filter_tags,
         )
 
         summary = EvaluationMetricSummary(
