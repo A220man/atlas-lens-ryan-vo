@@ -68,3 +68,31 @@ def test_build_observations_count_matches_metric_count():
         mean_latency_ms=1.0,
     )
     assert len(observations) == 5
+
+def test_build_observations_include_filter_tags():
+    """Observations must include the filter_tags used for reproducibility."""
+    observations = _build_observations(
+        sample_count=3,
+        mean_token_savings=25.5,
+        imitation_suppression_pct=90.0,
+        healing_pct=80.0,
+        mean_latency_ms=0.15,
+        filter_tags=["think", "thought"],
+    )
+    joined = "||".join(observations)
+    assert "using filter tags ['think', 'thought']" in joined
+
+
+def test_build_observations_no_filter_tags_when_none():
+    """When filter_tags is None, observations should not include filter tag info."""
+    observations = _build_observations(
+        sample_count=3,
+        mean_token_savings=25.5,
+        imitation_suppression_pct=90.0,
+        healing_pct=80.0,
+        mean_latency_ms=0.15,
+        filter_tags=None,
+    )
+    joined = "||".join(observations)
+    # When filter_tags is None, tag_info should be empty string
+    assert "using filter tags" not in joined
